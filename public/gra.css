@@ -145,3 +145,14 @@ input[type="text"] {
     max-height: 180px;
     object-fit: contain;
 }
+
+.zdjecie-kraju {
+    padding: 12px;
+}
+
+.zdjecie-kraju img {
+    width: 100%;
+    height: auto;
+    max-height: 320px;
+    object-fit: contain;
+}

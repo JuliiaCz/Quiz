@@ -19,6 +19,9 @@ Route::middleware([CheckPlayerName::class])->group(function () {
     Route::post('/quiz/marki/odpowiedz', [QuizController::class, 'sprawdzMarke']);
     Route::post('/quiz/marki/nastepne', [QuizController::class, 'nastepnaMarka']);
     Route::post('/quiz/marki/nowa', [QuizController::class, 'nowaGraMarki']);
+    Route::post('/quiz/kraj/odpowiedz', [QuizController::class, 'sprawdzKraj']);
+    Route::post('/quiz/kraj/nastepne', [QuizController::class, 'nastepnyKraj']);
+    Route::post('/quiz/kraj/nowa', [QuizController::class, 'nowaGraKraje']);
 });
 
 Route::post('/gracz', [QuizController::class, 'zapiszGracza']);

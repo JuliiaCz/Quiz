@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Zagadka;
 use App\Models\ZagadkaMarki;
+use App\Models\ZagadkaKraju;
 
 class QuizController extends Controller
 {
@@ -60,9 +61,51 @@ class QuizController extends Controller
         ]);
     }
 
-    public function kraj()
+    public function kraj(Request $request)
     {
-        return view('kraj');
+        if (!$request->session()->has('quiz_kraje')) {
+            $pula = ZagadkaKraju::all();
+
+            $pytania = $pula->shuffle()->take(5)->map(function ($zagadka) use ($pula) {
+                $bledne = $pula
+                    ->pluck('odpowiedz')
+                    ->reject(fn ($nazwa) => $nazwa === $zagadka['odpowiedz'])
+                    ->shuffle()
+                    ->take(3);
+
+                return [
+                    'obrazek' => $zagadka['obrazek'],
+                    'poprawna' => $zagadka['odpowiedz'],
+                    'odpowiedzi' => $bledne
+                        ->push($zagadka['odpowiedz'])
+                        ->shuffle()
+                        ->values()
+                        ->all(),
+                ];
+            })->values()->all();
+
+            $request->session()->put('quiz_kraje', [
+                'pytania' => $pytania,
+                'indeks' => 0,
+                'punkty' => 0,
+            ]);
+        }
+
+        $gra = $request->session()->get('quiz_kraje');
+
+        if ($gra['indeks'] >= count($gra['pytania'])) {
+            return view('wynik-kraje', [
+                'punkty' => $gra['punkty'],
+                'liczbaPytan' => count($gra['pytania']),
+            ]);
+        }
+
+        return view('kraj', [
+            'zagadka' => $gra['pytania'][$gra['indeks']],
+            'numer' => $gra['indeks'] + 1,
+            'liczbaPytan' => count($gra['pytania']),
+            'gra' => $gra,
+        ]);
     }
 
     public function marki(Request $request)
@@ -225,6 +268,59 @@ class QuizController extends Controller
         $request->session()->forget('quiz_marki');
 
         return redirect('/quiz/marki');
+    }
+
+
+    public function sprawdzKraj(Request $request)
+    {
+        $gra = $request->session()->get('quiz_kraje');
+
+        if (!$gra || $gra['indeks'] >= count($gra['pytania'])) {
+            return redirect('/quiz/kraj');
+        }
+
+        if (isset($gra['wybrana'])) {
+            return redirect('/quiz/kraj');
+        }
+
+        $dane = $request->validate([
+            'odpowiedz' => ['required', 'integer', 'between:0,3'],
+        ]);
+
+        $pytanie = $gra['pytania'][$gra['indeks']];
+        $wybrana = $pytanie['odpowiedzi'][(int) $dane['odpowiedz']];
+
+        $gra['wybrana'] = $wybrana;
+        $gra['czy_poprawna'] = $wybrana === $pytanie['poprawna'];
+
+        if ($gra['czy_poprawna']) {
+            $gra['punkty']++;
+        }
+
+        $request->session()->put('quiz_kraje', $gra);
+
+        return redirect('/quiz/kraj');
+    }
+
+    public function nastepnyKraj(Request $request)
+    {
+        $gra = $request->session()->get('quiz_kraje');
+
+        if ($gra && isset($gra['wybrana'])) {
+            $gra['indeks']++;
+            unset($gra['wybrana'], $gra['czy_poprawna']);
+
+            $request->session()->put('quiz_kraje', $gra);
+        }
+
+        return redirect('/quiz/kraj');
+    }
+
+    public function nowaGraKraje(Request $request)
+    {
+        $request->session()->forget('quiz_kraje');
+
+        return redirect('/quiz/kraj');
     }
 
 }
