@@ -10,6 +10,7 @@
 </head>
 <body>
     <main class="karta">
+        @include('panel-gry')
         <h1>Rozpoznaj kraj</h1>
         <p>Odgadnij kraj na podstawie zdjęcia!</p>
 

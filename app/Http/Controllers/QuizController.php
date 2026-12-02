@@ -41,6 +41,8 @@ class QuizController extends Controller
                 'pytania' => $pytania,
                 'indeks' => 0,
                 'punkty' => 0,
+                'start' => time(),
+                'koniec' => null,
             ]);
         }
 
@@ -50,6 +52,7 @@ class QuizController extends Controller
             return view('wynik-bajki', [
                 'punkty' => $gra['punkty'],
                 'liczbaPytan' => count($gra['pytania']),
+                'gra' => $gra,
             ]);
         }
 
@@ -88,6 +91,8 @@ class QuizController extends Controller
                 'pytania' => $pytania,
                 'indeks' => 0,
                 'punkty' => 0,
+                'start' => time(),
+                'koniec' => null,
             ]);
         }
 
@@ -97,6 +102,7 @@ class QuizController extends Controller
             return view('wynik-kraje', [
                 'punkty' => $gra['punkty'],
                 'liczbaPytan' => count($gra['pytania']),
+                'gra' => $gra,
             ]);
         }
 
@@ -135,6 +141,8 @@ class QuizController extends Controller
                 'pytania' => $pytania,
                 'indeks' => 0,
                 'punkty' => 0,
+                'start' => time(),
+                'koniec' => null,
             ]);
         }
 
@@ -144,6 +152,7 @@ class QuizController extends Controller
             return view('wynik-marki', [
                 'punkty' => $gra['punkty'],
                 'liczbaPytan' => count($gra['pytania']),
+                'gra' => $gra,
             ]);
         }
 
@@ -190,6 +199,10 @@ class QuizController extends Controller
 
         if ($gra['czy_poprawna']) {
             $gra['punkty']++;
+        }
+
+        if ($gra['indeks'] === count($gra['pytania']) - 1) {
+            $gra['koniec'] = time();
         }
 
         $request->session()->put('quiz_bajki', $gra);
@@ -244,6 +257,10 @@ class QuizController extends Controller
             $gra['punkty']++;
         }
 
+        if ($gra['indeks'] === count($gra['pytania']) - 1) {
+            $gra['koniec'] = time();
+        }
+
         $request->session()->put('quiz_marki', $gra);
 
         return redirect('/quiz/marki');
@@ -269,7 +286,6 @@ class QuizController extends Controller
 
         return redirect('/quiz/marki');
     }
-
 
     public function sprawdzKraj(Request $request)
     {
@@ -297,6 +313,10 @@ class QuizController extends Controller
             $gra['punkty']++;
         }
 
+        if ($gra['indeks'] === count($gra['pytania']) - 1) {
+            $gra['koniec'] = time();
+        }
+
         $request->session()->put('quiz_kraje', $gra);
 
         return redirect('/quiz/kraj');
@@ -322,5 +342,4 @@ class QuizController extends Controller
 
         return redirect('/quiz/kraj');
     }
-
 }

@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Wynik marek — Złoty Gral</title>
     <link rel="stylesheet" href="{{ asset('gra.css') }}">
+    @viteReactRefresh
+    @vite('resources/js/app.jsx')
 </head>
 <body>
     <main class="karta">
+        @include('panel-gry')
         <h1>Koniec gry!</h1>
         <p>Twój wynik: {{ $punkty }} / {{ $liczbaPytan }}</p>
 

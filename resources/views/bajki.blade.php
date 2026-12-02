@@ -10,6 +10,7 @@
 </head>
 <body>
     <main class="karta">
+        @include('panel-gry')
         <h1>Bajki w emoji</h1>
         <p>Odgadnij bajkę na podstawie emoji!</p>
 

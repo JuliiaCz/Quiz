@@ -10,6 +10,7 @@
 </head>
 <body>
     <main class="karta">
+        @include('panel-gry')
         <h1>Co to za marka?</h1>
         <p>Rozpoznaj markę po logo!</p>
 

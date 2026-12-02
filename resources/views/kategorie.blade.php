@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kategorie — Złoty Gral</title>
     <link rel="stylesheet" href="{{ asset('gra.css') }}">
+    @viteReactRefresh
+    @vite('resources/js/app.jsx')
 </head>
 <body>
     <main class="karta">
+        @include('panel-gry')
         <h1>Wybierz kategorię</h1>
 
         <ul class="kategorie">

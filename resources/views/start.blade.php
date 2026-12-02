@@ -5,9 +5,12 @@
     <title>Złoty Gral</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="{{ asset('gra.css') }}">
+    @viteReactRefresh
+    @vite('resources/js/app.jsx')
 </head>
 <body>
     <main class="karta">
+        @include('panel-gry')
         <h1>Witaj w grze Złoty Gral!</h1>
         <p>Rozwiązuj zagadki obrazkowe!</p>
 
