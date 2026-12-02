@@ -5,6 +5,8 @@
     <title>Bajki w emoji — Złoty Gral</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="{{ asset('gra.css') }}">
+    @viteReactRefresh
+    @vite('resources/js/app.jsx')
 </head>
 <body>
     <main class="karta">
@@ -31,29 +33,18 @@
                 </button>
             </form>
         @else
-            <form action="/quiz/bajki/odpowiedz" method="POST">
-                @csrf
+            <div
+                id="odpowiedzi-quizu"
+                data-quiz="{{ json_encode([
+                    'odpowiedzi' => $zagadka['odpowiedzi'],
+                    'adres' => '/quiz/bajki/odpowiedz',
+                    'csrf' => csrf_token(),
+                ]) }}"
+            ></div>
 
-                @foreach ($zagadka['odpowiedzi'] as $indeks => $odpowiedz)
-                    <p>
-                        <label class="odpowiedz">
-                            <input
-                                type="radio"
-                                name="odpowiedz"
-                                value="{{ $indeks }}"
-                                required
-                            >
-                            {{ $odpowiedz }}
-                        </label>
-                    </p>
-                @endforeach
-
-                @error('odpowiedz')
-                    <p>Wybierz jedną z dostępnych odpowiedzi.</p>
-                @enderror
-
-                <button type="submit">Sprawdź odpowiedź</button>
-            </form>
+            @error('odpowiedz')
+                <p>Wybierz jedną z dostępnych odpowiedzi.</p>
+            @enderror
         @endif
 
         <p>Punkty: {{ $gra['punkty'] }}</p>

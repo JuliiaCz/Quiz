@@ -156,3 +156,8 @@ input[type="text"] {
     max-height: 320px;
     object-fit: contain;
 }
+button:disabled {
+    background: #dedbe5;
+    color: #625e70;
+    cursor: not-allowed;
+}
