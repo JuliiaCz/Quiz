@@ -16,6 +16,9 @@ Route::middleware([CheckPlayerName::class])->group(function () {
     Route::post('/quiz/bajki/odpowiedz', [QuizController::class, 'sprawdzBajke']);
     Route::post('/quiz/bajki/nastepne', [QuizController::class, 'nastepnaBajka']);
     Route::post('/quiz/bajki/nowa', [QuizController::class, 'nowaGraBajki']);
+    Route::post('/quiz/marki/odpowiedz', [QuizController::class, 'sprawdzMarke']);
+    Route::post('/quiz/marki/nastepne', [QuizController::class, 'nastepnaMarka']);
+    Route::post('/quiz/marki/nowa', [QuizController::class, 'nowaGraMarki']);
 });
 
 Route::post('/gracz', [QuizController::class, 'zapiszGracza']);

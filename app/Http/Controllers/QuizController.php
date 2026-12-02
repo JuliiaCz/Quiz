@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Zagadka;
+use App\Models\ZagadkaMarki;
 
 class QuizController extends Controller
 {
@@ -64,9 +65,51 @@ class QuizController extends Controller
         return view('kraj');
     }
 
-    public function marki()
+    public function marki(Request $request)
     {
-        return view('marki');
+        if (!$request->session()->has('quiz_marki')) {
+            $pula = ZagadkaMarki::all();
+
+            $pytania = $pula->shuffle()->take(5)->map(function ($zagadka) use ($pula) {
+                $bledne = $pula
+                    ->pluck('odpowiedz')
+                    ->reject(fn ($nazwa) => $nazwa === $zagadka['odpowiedz'])
+                    ->shuffle()
+                    ->take(3);
+
+                return [
+                    'obrazek' => $zagadka['obrazek'],
+                    'poprawna' => $zagadka['odpowiedz'],
+                    'odpowiedzi' => $bledne
+                        ->push($zagadka['odpowiedz'])
+                        ->shuffle()
+                        ->values()
+                        ->all(),
+                ];
+            })->values()->all();
+
+            $request->session()->put('quiz_marki', [
+                'pytania' => $pytania,
+                'indeks' => 0,
+                'punkty' => 0,
+            ]);
+        }
+
+        $gra = $request->session()->get('quiz_marki');
+
+        if ($gra['indeks'] >= count($gra['pytania'])) {
+            return view('wynik-marki', [
+                'punkty' => $gra['punkty'],
+                'liczbaPytan' => count($gra['pytania']),
+            ]);
+        }
+
+        return view('marki', [
+            'zagadka' => $gra['pytania'][$gra['indeks']],
+            'numer' => $gra['indeks'] + 1,
+            'liczbaPytan' => count($gra['pytania']),
+            'gra' => $gra,
+        ]);
     }
 
     public function zapiszGracza(Request $request)
@@ -131,4 +174,57 @@ class QuizController extends Controller
 
         return redirect('/quiz/bajki');
     }
+
+    public function sprawdzMarke(Request $request)
+    {
+        $gra = $request->session()->get('quiz_marki');
+
+        if (!$gra || $gra['indeks'] >= count($gra['pytania'])) {
+            return redirect('/quiz/marki');
+        }
+
+        if (isset($gra['wybrana'])) {
+            return redirect('/quiz/marki');
+        }
+
+        $dane = $request->validate([
+            'odpowiedz' => ['required', 'integer', 'between:0,3'],
+        ]);
+
+        $pytanie = $gra['pytania'][$gra['indeks']];
+        $wybrana = $pytanie['odpowiedzi'][(int) $dane['odpowiedz']];
+
+        $gra['wybrana'] = $wybrana;
+        $gra['czy_poprawna'] = $wybrana === $pytanie['poprawna'];
+
+        if ($gra['czy_poprawna']) {
+            $gra['punkty']++;
+        }
+
+        $request->session()->put('quiz_marki', $gra);
+
+        return redirect('/quiz/marki');
+    }
+
+    public function nastepnaMarka(Request $request)
+    {
+        $gra = $request->session()->get('quiz_marki');
+
+        if ($gra && isset($gra['wybrana'])) {
+            $gra['indeks']++;
+            unset($gra['wybrana'], $gra['czy_poprawna']);
+
+            $request->session()->put('quiz_marki', $gra);
+        }
+
+        return redirect('/quiz/marki');
+    }
+
+    public function nowaGraMarki(Request $request)
+    {
+        $request->session()->forget('quiz_marki');
+
+        return redirect('/quiz/marki');
+    }
+
 }
